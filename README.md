@@ -31,7 +31,7 @@ The resulting sample datasets `sample_dataset.json` can be used for training mod
 
 ## Model
 
-As detailed in the paper, we train Llama 3.2 to predict the concordance. Run `format_for_llm.py` to turn the dataset into the llama format then run this axolotl command to train a new model:
+As detailed in the paper, we train Llama 3.2 to predict the concordance. Run `format_for_llm.py` to link the summaries and lab results together and turn the dataset into the llama format. Then run this axolotl command to train a new model:
 
 `axolotl train...`
 
