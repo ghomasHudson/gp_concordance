@@ -16,7 +16,9 @@ evaluate.py
 As we are unable to release the Salford discharge summary dataset publically, we create a synthetic dataset of 100 samples using the following prompt for Claude Opus 4.7:
 
 ```
-PROMPT
+Generate 10 samples of a hospital discharge summary's "Actions for GP" section which will contain a few sentences (1-5) describing followup actions the GP must do when the patient is discharges back into the community.
+
+These samples should contain a request to conduct a U&E test (e.g. renal profile, review U+Es, sodium, potassium, creatinine, eGFR, Na, K) and may contain a requested timeframe and rationale).
 ```
 
 Run `create_synthetic_dataset.py` to create more discharge summaries. This will also extract GP requests, filter for U&E tests and generate synthetic lab test records.
