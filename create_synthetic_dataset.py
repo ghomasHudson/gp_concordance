@@ -1,8 +1,10 @@
-"""Generate a synthetic dataset of hospital discharge summary "Actions for GP" sections."""
+"""Generate synthetic datasets: discharge summaries and lab tests."""
 
 import argparse
 import asyncio
-import json
+import csv
+import random
+from datetime import date, timedelta
 from pathlib import Path
 
 from pydantic import BaseModel
@@ -34,12 +36,34 @@ class DischargeSummaryBatch(BaseModel):
     samples: list[str]
 
 
+def random_date(start: date, end: date) -> date:
+    return start + timedelta(days=random.randint(0, (end - start).days))
+
+
+def make_spell_serial(i: int) -> str:
+    return f"SP{i:06d}"
+
+
+def generate_lab_tests(spell_serial: str, discharge_date: date) -> list[dict]:
+    """Return 0–3 creatinine test rows for a spell; rarely none."""
+    num_tests = random.choices([0, 1, 2, 3], weights=[3, 40, 40, 17])[0]
+    rows = []
+    for _ in range(num_tests):
+        days_after = random.randint(1, 90)
+        creatine_date = discharge_date + timedelta(days=days_after)
+        rows.append({"SpellSerial": spell_serial, "creatineDate": creatine_date.isoformat()})
+    return rows
+
+
 async def generate_batch(agent: Agent, batch_size: int) -> list[str]:
     result = await agent.run(GENERATION_PROMPT.format(batch_size=batch_size))
     return result.output.samples
 
 
-async def generate_dataset(agent: Agent, num_samples: int, batch_size: int) -> list[dict]:
+async def generate_summaries(agent: Agent, num_samples: int, batch_size: int) -> list[dict]:
+    today = date.today()
+    start_date = today - timedelta(days=3 * 365)
+
     samples = []
     batch_num = 0
 
@@ -51,22 +75,37 @@ async def generate_dataset(agent: Agent, num_samples: int, batch_size: int) -> l
 
         batch = await generate_batch(agent, current_batch_size)
         for text in batch:
-            samples.append({"id": len(samples) + 1, "actions_for_gp": text})
+            spell_serial = make_spell_serial(len(samples) + 1)
+            discharge_date = random_date(start_date, today)
+            samples.append({
+                "SpellSerial": spell_serial,
+                "DischargeDate": discharge_date.isoformat(),
+                "actions_for_gp": text,
+            })
             if len(samples) >= num_samples:
                 break
 
     return samples
 
 
+def write_csv(path: Path, rows: list[dict]) -> None:
+    if not rows:
+        return
+    with path.open("w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=list(rows[0].keys()))
+        writer.writeheader()
+        writer.writerows(rows)
+
+
 def main():
     parser = argparse.ArgumentParser(
-        description='Generate synthetic discharge summary "Actions for GP" dataset.'
+        description="Generate synthetic discharge summary and lab test datasets."
     )
     parser.add_argument(
         "--num-samples",
         type=int,
         default=100,
-        help="Number of samples to generate (default: 100)",
+        help="Number of discharge summaries to generate (default: 100)",
     )
     parser.add_argument(
         "--batch-size",
@@ -75,10 +114,10 @@ def main():
         help="Samples per API request (default: 10)",
     )
     parser.add_argument(
-        "--output",
+        "--output-dir",
         type=Path,
-        default=Path("sample_dataset.json"),
-        help="Output file path (default: sample_dataset.json)",
+        default=Path("."),
+        help="Output directory (default: current directory)",
     )
     parser.add_argument(
         "--model",
@@ -95,10 +134,21 @@ def main():
     )
 
     print(f"Generating {args.num_samples} samples using {args.model}...")
-    samples = asyncio.run(generate_dataset(agent, args.num_samples, args.batch_size))
+    summaries = asyncio.run(generate_summaries(agent, args.num_samples, args.batch_size))
 
-    args.output.write_text(json.dumps(samples, indent=2))
-    print(f"Saved {len(samples)} samples to {args.output}")
+    lab_tests = []
+    for row in summaries:
+        discharge_date = date.fromisoformat(row["DischargeDate"])
+        lab_tests.extend(generate_lab_tests(row["SpellSerial"], discharge_date))
+
+    summaries_path = args.output_dir / "sample_discharge_summaries.csv"
+    lab_tests_path = args.output_dir / "lab_tests.csv"
+
+    write_csv(summaries_path, summaries)
+    write_csv(lab_tests_path, lab_tests)
+
+    print(f"Saved {len(summaries)} discharge summaries to {summaries_path}")
+    print(f"Saved {len(lab_tests)} lab test rows to {lab_tests_path}")
 
 
 if __name__ == "__main__":
