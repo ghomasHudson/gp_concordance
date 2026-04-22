@@ -31,7 +31,7 @@ def parse_days_upper(days_str: str) -> int | None:
 
 
 def main():
-    summaries = pd.read_csv("sample_discharge_summaries.csv", parse_dates=["DischargeDate"])
+    summaries = pd.read_csv("discharge_summaries.csv", parse_dates=["DischargeDate"])
     lab_tests = pd.read_csv("lab_tests.csv", parse_dates=["creatineDate"])
 
     # For each spell take the earliest creatinine test date
@@ -75,7 +75,12 @@ def main():
             f"requested≤{requested_days}d (+{GRACE_DAYS} grace) → {label}"
         )
 
-        dataset.append({"instruction": INSTRUCTION, "input": text, "output": label})
+        dataset.append({
+            "messages": [
+                {"role": "user", "content": INSTRUCTION + "\n\n" + text},
+                {"role": "assistant", "content": label},
+            ],
+        })
 
     out_path = Path("dataset.json")
     out_path.write_text(json.dumps(dataset, indent=2))
