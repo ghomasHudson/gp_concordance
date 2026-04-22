@@ -9,7 +9,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 from pydantic_ai import Agent
-from pydantic_ai.models.litellm import LiteLLMModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.litellm import LiteLLMProvider
 
 
 GENERATION_PROMPT = """\
@@ -127,10 +128,18 @@ def main():
     )
     args = parser.parse_args()
 
+    model = OpenAIChatModel(
+        args.model,
+        provider=LiteLLMProvider(
+            api_base='',
+            api_key=''
+        )
+    )
+
     agent = Agent(
-        LiteLLMModel(args.model),
+        model,
         output_type=DischargeSummaryBatch,
-        system_prompt=SYSTEM_PROMPT,
+        system_prompt=SYSTEM_PROMPT + str(DischargeSummaryBatch.model_json_schema())
     )
 
     print(f"Generating {args.num_samples} samples using {args.model}...")
@@ -141,7 +150,7 @@ def main():
         discharge_date = date.fromisoformat(row["DischargeDate"])
         lab_tests.extend(generate_lab_tests(row["SpellSerial"], discharge_date))
 
-    summaries_path = args.output_dir / "sample_discharge_summaries.csv"
+    summaries_path = args.output_dir / "discharge_summaries.csv"
     lab_tests_path = args.output_dir / "lab_tests.csv"
 
     write_csv(summaries_path, summaries)
