@@ -7,7 +7,7 @@ Repo for our paper *"Predicting Transitional Care Breakdown from Discharge Reque
 
 ```bash
 pip install -r requirements.txt
-axolotl train...
+axolotl train concordance_prediction_config.yml
 evaluate.py
 ```
 
@@ -33,9 +33,9 @@ The resulting sample datasets `sample_dataset.json` can be used for training mod
 
 As detailed in the paper, we train Llama 3.2 to predict the concordance. Run `format_for_llm.py` to link the summaries and lab results together and turn the dataset into the llama format. Then run this axolotl command to train a new model:
 
-`axolotl train...`
+`axolotl train concordance_prediction_config.yml`
 
-The resulting model file `outputs/TODO` can be used for evaluation `evaluate.py`
+The resulting model file `outputs/concordance-model` can be used for evaluation `evaluate.py`
 
 ## Citation
 
