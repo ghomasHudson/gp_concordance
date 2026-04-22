@@ -5,7 +5,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict
 from pydantic_ai import Agent
-from pydantic_ai.models.litellm import LiteLLMModel
+from pydantic_ai.models.openai import OpenAIChatModel
+from pydantic_ai.providers.litellm import LiteLLMProvider
 
 class BloodTest(BaseModel):
     test: str
@@ -38,7 +39,10 @@ def _timeframe_to_days(timeframe: str) -> str:
         if key.lower().strip() == lower:
             return value
     # Fall back to LLM
-    agent = Agent(LiteLLMModel("ollama/llama3.2"), output_type=str)
+    model = OpenAIChatModel(
+        'meta_llama/Llama-3.2-8B-Instruct',
+    )
+    agent = Agent(model, output_type=str)
     result = asyncio.run(agent.run(_DAYS_PROMPT + timeframe))
     return result.output.strip()
 
@@ -58,12 +62,14 @@ Medical notes: """
 
 def extract_bloods(request: str) -> list[BloodTest]:
     '''Extract blood tests from text'''
+    model = OpenAIChatModel(
+        'meta_llama/Llama-3.2-8B-Instruct',
+    )
     agent = Agent(
-        # Can use a finetuned model here
-        LiteLLMModel("ollama/llama3.2"),
+        model,
         output_type=BloodTests,
     )
-    result = asyncio.run(agent.run(PROMPT + request))
+    result = asyncio.run(agent.run(PROMPT + request + "\n\n" + "Schema: " + str(BloodTests.model_json_schema())))
     tests = result.output.tests
     for test in tests:
         test.days = _timeframe_to_days(test.timeframe)
