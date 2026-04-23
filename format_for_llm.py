@@ -7,7 +7,7 @@ import pandas as pd
 
 from extract_bloods import extract_bloods
 
-GRACE_DAYS = 5
+GRACE_DAYS = 7
 
 INSTRUCTION = (
     "You are a clinical audit assistant. Given the 'Actions for GP' section of a "
