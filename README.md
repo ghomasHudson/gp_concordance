@@ -26,7 +26,7 @@ eGFR, Na, K) and may contain a requested timeframe and rationale).
 
 Run `create_synthetic_dataset.py` to create more discharge summaries. This will also extract GP requests, filter for U&E tests and generate synthetic lab test records.
 
-The resulting sample datasets `discharge_summaries.csv` and `lab_tests.csv` can be used for training the concordance prediction model.
+The resulting sample datasets `discharge_summaries.csv` and `lab_tests.csv` can be used for training the concordance prediction model (example files for 100 discharges have been provided).
 
 ## Model
 
