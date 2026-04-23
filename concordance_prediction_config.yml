@@ -42,14 +42,13 @@ learning_rate: 0.0002
 
 train_on_inputs: false
 group_by_length: false
-gpu_layers: 0
 load_in_4bit: false
 load_in_8bit: false
 adapter: lora
-fp16: false
+fp16: true
 bf16: false
 torch_dtype: float16
-device: cpu
+device: cuda
 
 gradient_checkpointing: true
 early_stopping_patience:
