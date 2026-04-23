@@ -8,7 +8,6 @@ Repo for our paper *"Predicting Transitional Care Breakdown from Discharge Reque
 ```bash
 pip install -r requirements.txt
 axolotl train concordance_prediction_config.yml
-evaluate.py
 ```
 
 ## Data
@@ -35,7 +34,7 @@ As detailed in the paper, we train Llama 3.2 to predict the concordance. Run `fo
 
 `axolotl train concordance_prediction_config.yml`
 
-The resulting model file `outputs/concordance-model` can be used for evaluation `evaluate.py`
+The resulting model file `outputs/concordance-model` can be used for classification.
 
 ## Citation
 
