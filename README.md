@@ -12,7 +12,7 @@ axolotl train concordance_prediction_config.yml
 
 ## Data
 
-As we are unable to release the Salford discharge summary dataset publically, we create a synthetic dataset of 100 samples using the following prompt for Claude Opus 4.7:
+As we are unable to release the Salford discharge summary dataset publicly, we create a synthetic dataset of 100 samples using the following prompt for Claude Opus 4.7:
 
 ```
 Generate 10 samples of a hospital discharge summary's "Actions for GP" section
